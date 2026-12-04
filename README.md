@@ -63,3 +63,5 @@ O projeto foi feito com apoio de IA generativa (Claude). Os prompts mais signifi
 - Rafael Correia
 - Vinicius Mayoneto
 - Clebson Paiva
+- Germano Luiz
+  
