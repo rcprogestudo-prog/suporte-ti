@@ -2,42 +2,261 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
-  <title>Chamados - Suporte TI</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Central de Chamados - Suporte TI</title>
   <style>
-    body { font-family: Arial, sans-serif; max-width: 1000px; margin: 20px auto; padding: 0 12px; }
-    table { border-collapse: collapse; width: 100%; }
-    th, td { border: 1px solid #ccc; padding: 6px; text-align: left; }
-    input, select, button { padding: 6px; margin: 3px 0; }
-    .caixa { border: 1px solid #ccc; padding: 12px; margin-bottom: 16px; }
+    :root {
+      --cyan-950: #083344;
+      --cyan-900: #164e63;
+      --cyan-800: #155e75;
+      --cyan-700: #0e7490;
+      --cyan-600: #0891b2;
+      --cyan-500: #06b6d4;
+      --cyan-400: #22d3ee;
+      --cyan-100: #cffafe;
+      --cyan-50: #ecfeff;
+      --slate-950: #0f172a;
+      --slate-700: #334155;
+      --slate-500: #64748b;
+      --slate-300: #cbd5e1;
+      --slate-100: #f1f5f9;
+      --white: #ffffff;
+      --danger: #dc2626;
+      --shadow: 0 18px 45px rgba(8, 145, 178, .12);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--slate-950);
+      background:
+        radial-gradient(circle at top right, rgba(34, 211, 238, .18), transparent 32rem),
+        linear-gradient(180deg, var(--cyan-50), #f8fafc 32rem);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    button, input, select { font: inherit; }
+    button { cursor: pointer; }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 16px clamp(18px, 4vw, 56px);
+      color: var(--white);
+      background: linear-gradient(115deg, var(--cyan-950), var(--cyan-700));
+      box-shadow: 0 8px 24px rgba(8, 51, 68, .2);
+    }
+
+    .brand, .user-area, .section-title, .stat-title, .field-label {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-mark {
+      display: grid;
+      place-items: center;
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      color: var(--cyan-950);
+      background: var(--cyan-400);
+    }
+
+    .brand h1 { margin: 0; font-size: 1.1rem; }
+    .brand p { margin: 2px 0 0; color: var(--cyan-100); font-size: .82rem; }
+    .user-area { flex-wrap: wrap; justify-content: flex-end; }
+    .user-chip { padding: 8px 12px; border: 1px solid rgba(255,255,255,.22); border-radius: 999px; background: rgba(255,255,255,.1); }
+
+    .icon { width: 22px; height: 22px; flex: 0 0 auto; stroke: currentColor; stroke-width: 2; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+    .icon-sm { width: 18px; height: 18px; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 42px;
+      padding: 10px 15px;
+      border: 0;
+      border-radius: 11px;
+      font-weight: 750;
+      transition: transform .18s ease, box-shadow .18s ease, background .18s ease;
+    }
+    .btn:hover { transform: translateY(-1px); }
+    .btn-primary { color: var(--white); background: linear-gradient(135deg, var(--cyan-600), var(--cyan-700)); box-shadow: 0 8px 20px rgba(8,145,178,.22); }
+    .btn-secondary { color: var(--cyan-950); background: var(--cyan-100); }
+    .btn-ghost { color: var(--white); border: 1px solid rgba(255,255,255,.28); background: rgba(255,255,255,.08); }
+    .btn-danger { min-height: 36px; padding: 7px 10px; color: var(--danger); background: #fee2e2; }
+
+    .page { width: min(1380px, calc(100% - 32px)); margin: 0 auto; padding: 34px 0 50px; }
+
+    .hero { display: flex; justify-content: space-between; align-items: end; gap: 20px; margin-bottom: 22px; }
+    .hero h2 { margin: 0 0 7px; font-size: clamp(1.7rem, 3vw, 2.4rem); color: var(--cyan-950); }
+    .hero p { margin: 0; color: var(--slate-500); }
+
+    .stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-bottom: 22px; }
+    .stat {
+      padding: 20px;
+      border: 1px solid rgba(6,182,212,.2);
+      border-radius: 18px;
+      background: rgba(255,255,255,.88);
+      box-shadow: var(--shadow);
+    }
+    .stat-title { color: var(--cyan-700); font-weight: 750; }
+    .stat-value { margin-top: 10px; font-size: 2rem; font-weight: 850; color: var(--cyan-950); }
+    .stat-note { color: var(--slate-500); font-size: .84rem; }
+
+    .forms-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 22px; }
+    .card { border: 1px solid rgba(8,145,178,.18); border-radius: 20px; background: rgba(255,255,255,.94); box-shadow: var(--shadow); overflow: hidden; }
+    .card-header { padding: 20px 22px; border-bottom: 1px solid var(--cyan-100); background: linear-gradient(90deg, var(--cyan-50), var(--white)); }
+    .section-title { margin: 0; color: var(--cyan-950); font-size: 1.1rem; }
+    .section-title .icon { color: var(--cyan-600); }
+    .card-body { padding: 22px; }
+
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+    .field { display: flex; flex-direction: column; gap: 7px; }
+    .field.full { grid-column: 1 / -1; }
+    .field-label { color: var(--slate-700); font-size: .87rem; font-weight: 750; }
+    input, select {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 12px;
+      color: var(--slate-950);
+      border: 1px solid var(--slate-300);
+      border-radius: 11px;
+      outline: none;
+      background: var(--white);
+      transition: border .18s ease, box-shadow .18s ease;
+    }
+    input:focus, select:focus { border-color: var(--cyan-500); box-shadow: 0 0 0 4px rgba(6,182,212,.13); }
+    .actions { display: flex; justify-content: flex-end; margin-top: 16px; }
+
+    .table-card { overflow: hidden; }
+    .table-head { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 20px 22px; border-bottom: 1px solid var(--cyan-100); }
+    .search { width: min(340px, 100%); }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; min-width: 1000px; }
+    th, td { padding: 14px 13px; border-bottom: 1px solid var(--slate-100); text-align: left; vertical-align: middle; }
+    th { color: var(--cyan-900); background: var(--cyan-50); font-size: .78rem; text-transform: uppercase; letter-spacing: .04em; }
+    tbody tr:hover { background: #f8fdff; }
+    td { color: var(--slate-700); font-size: .91rem; }
+    .ticket-id { color: var(--cyan-700); font-weight: 850; }
+    .status-select { min-width: 160px; min-height: 36px; padding: 6px 9px; border-radius: 999px; color: var(--cyan-900); font-weight: 750; background: var(--cyan-50); }
+    .empty { padding: 36px; color: var(--slate-500); text-align: center; }
+
+    .toast {
+      position: fixed;
+      right: 22px;
+      bottom: 22px;
+      z-index: 20;
+      display: none;
+      max-width: 360px;
+      padding: 14px 16px;
+      border-radius: 12px;
+      color: var(--white);
+      background: var(--cyan-900);
+      box-shadow: 0 14px 34px rgba(15,23,42,.24);
+    }
+    .toast.error { background: #991b1b; }
+
+    @media (max-width: 900px) {
+      .forms-grid, .stats { grid-template-columns: 1fr; }
+      .hero { align-items: flex-start; flex-direction: column; }
+    }
+    @media (max-width: 620px) {
+      .topbar { align-items: flex-start; flex-direction: column; }
+      .user-area { justify-content: flex-start; }
+      .page { width: min(100% - 22px, 1380px); padding-top: 24px; }
+      .form-grid { grid-template-columns: 1fr; }
+      .field.full { grid-column: auto; }
+      .table-head { align-items: flex-start; flex-direction: column; }
+      .search { width: 100%; }
+    }
   </style>
 </head>
 <body>
-  <h1>Chamados</h1>
-  <p>Usuário: <b id="usuario"></b> <button onclick="sair()">Sair</button></p>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg class="icon" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"></rect><path d="M8 20h8M12 16v4"></path><path d="m9 9 2 2 4-4"></path></svg>
+      </span>
+      <div><h1>Suporte TI</h1><p>Central de atendimento técnico</p></div>
+    </div>
+    <div class="user-area">
+      <span class="user-chip">Usuário: <strong id="usuario"></strong></span>
+      <button class="btn btn-ghost" onclick="sair()">
+        <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M10 17l5-5-5-5"></path><path d="M15 12H3"></path><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path></svg>
+        Sair
+      </button>
+    </div>
+  </header>
 
-  <div class="caixa">
-    <h3>Abrir chamado</h3>
-    <select id="cliente"></select>
-    <select id="tipo"></select><br>
-    <input id="defeito" placeholder="Defeito" size="60"><br>
-    <input id="config" placeholder="Configuração da máquina" size="60"><br>
-    <button onclick="abrirChamado()">Abrir chamado</button>
-  </div>
+  <main class="page">
+    <section class="hero">
+      <div><h2>Painel de chamados</h2><p>Registre, distribua e acompanhe os atendimentos de suporte.</p></div>
+      <button class="btn btn-secondary" onclick="carregar()">
+        <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0 2 5"></path><path d="M20 4v7h-7"></path></svg>
+        Atualizar dados
+      </button>
+    </section>
 
-  <div class="caixa">
-    <h3>Atribuir técnico</h3>
-    <select id="chamadoSel"></select>
-    <select id="tecnico"></select><br>
-    <input id="procedimento" placeholder="Procedimento" size="60"><br>
-    <button onclick="atribuir()">Atribuir</button>
-  </div>
+    <section class="stats" aria-label="Resumo dos chamados">
+      <article class="stat"><div class="stat-title"><svg class="icon" viewBox="0 0 24 24"><path d="M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"></path><path d="M8 8h8M8 12h8M8 16h5"></path></svg>Total de chamados</div><div class="stat-value" id="totalChamados">0</div><div class="stat-note">Registros disponíveis no painel</div></article>
+      <article class="stat"><div class="stat-title"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>Em atendimento</div><div class="stat-value" id="emAtendimento">0</div><div class="stat-note">Chamados em andamento</div></article>
+      <article class="stat"><div class="stat-title"><svg class="icon" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"></path></svg>Concluídos</div><div class="stat-value" id="concluidos">0</div><div class="stat-note">Atendimentos finalizados</div></article>
+    </section>
 
-  <table>
-    <thead>
-      <tr><th>ID</th><th>Cliente</th><th>Tipo</th><th>Defeito</th><th>Status</th><th>Técnico</th><th>Procedimento</th><th>Ação</th></tr>
-    </thead>
-    <tbody id="lista"></tbody>
-  </table>
+    <section class="forms-grid">
+      <article class="card">
+        <header class="card-header"><h3 class="section-title"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M12 8v8M8 12h8"></path></svg>Abrir chamado</h3></header>
+        <div class="card-body">
+          <div class="form-grid">
+            <label class="field"><span class="field-label">Cliente</span><select id="cliente"></select></label>
+            <label class="field"><span class="field-label">Tipo de atendimento</span><select id="tipo"></select></label>
+            <label class="field full"><span class="field-label">Defeito</span><input id="defeito" placeholder="Descreva o problema encontrado"></label>
+            <label class="field full"><span class="field-label">Configuração da máquina</span><input id="config" placeholder="Ex.: Windows 11, 16 GB RAM, notebook Dell"></label>
+          </div>
+          <div class="actions"><button class="btn btn-primary" onclick="abrirChamado()"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"></path></svg>Abrir chamado</button></div>
+        </div>
+      </article>
+
+      <article class="card">
+        <header class="card-header"><h3 class="section-title"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"></circle><path d="M4 21a8 8 0 0 1 16 0"></path><path d="m17 11 2 2 3-3"></path></svg>Atribuir técnico</h3></header>
+        <div class="card-body">
+          <div class="form-grid">
+            <label class="field"><span class="field-label">Chamado</span><select id="chamadoSel"></select></label>
+            <label class="field"><span class="field-label">Técnico responsável</span><select id="tecnico"></select></label>
+            <label class="field full"><span class="field-label">Procedimento</span><input id="procedimento" placeholder="Informe o procedimento que será realizado"></label>
+          </div>
+          <div class="actions"><button class="btn btn-primary" onclick="atribuir()"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M20 7h-9M14 17H5M17 4l3 3-3 3M8 14l-3 3 3 3"></path></svg>Atribuir atendimento</button></div>
+        </div>
+      </article>
+    </section>
+
+    <section class="card table-card">
+      <header class="table-head">
+        <h3 class="section-title"><svg class="icon" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M3 9h18M9 21V9"></path></svg>Chamados cadastrados</h3>
+        <input class="search" id="busca" placeholder="Buscar por cliente, defeito ou técnico" oninput="filtrarChamados()">
+      </header>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>ID</th><th>Cliente</th><th>Tipo</th><th>Defeito</th><th>Status</th><th>Técnico</th><th>Procedimento</th><th>Ação</th></tr></thead>
+          <tbody id="lista"></tbody>
+        </table>
+      </div>
+      <div class="empty" id="vazio" hidden>Nenhum chamado encontrado.</div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script>
     const usuario = JSON.parse(sessionStorage.getItem('usuario') || 'null');
@@ -45,11 +264,21 @@
     document.getElementById('usuario').textContent = usuario ? usuario.login : '';
 
     const STATUS = ['ABERTO', 'EM ANDAMENTO', 'AGUARDANDO PECA', 'CONCLUIDO', 'CANCELADO'];
+    let chamadosAtuais = [];
 
     function esc(t) {
       const d = document.createElement('div');
       d.textContent = t ?? '';
       return d.innerHTML;
+    }
+
+    function notificar(mensagem, erro = false) {
+      const toast = document.getElementById('toast');
+      toast.textContent = mensagem;
+      toast.className = `toast${erro ? ' error' : ''}`;
+      toast.style.display = 'block';
+      clearTimeout(notificar.timer);
+      notificar.timer = setTimeout(() => { toast.style.display = 'none'; }, 3000);
     }
 
     async function api(url, metodo = 'GET', corpo) {
@@ -59,86 +288,111 @@
         body: corpo ? JSON.stringify(corpo) : undefined
       });
       const dados = await r.json().catch(() => ({}));
-      if (!r.ok) throw new Error(dados.erro || 'Erro');
+      if (!r.ok) throw new Error(dados.erro || 'Erro ao processar a solicitação');
       return dados;
     }
 
     function preencher(id, itens) {
-      document.getElementById(id).innerHTML = itens
-        .map((i) => `<option value="${i.valor}">${esc(i.texto)}</option>`)
-        .join('');
+      document.getElementById(id).innerHTML = itens.length
+        ? itens.map((i) => `<option value="${i.valor}">${esc(i.texto)}</option>`).join('')
+        : '<option value="">Nenhuma opção disponível</option>';
     }
 
-    async function carregar() {
-      const [clientes, tipos, tecnicos, chamados] = await Promise.all([
-        api('/api/clientes'), api('/api/tipos'), api('/api/tecnicos'), api('/api/chamados')
-      ]);
+    function atualizarResumo(chamados) {
+      const unicos = [...new Map(chamados.map((c) => [c.id_chamado, c])).values()];
+      document.getElementById('totalChamados').textContent = unicos.length;
+      document.getElementById('emAtendimento').textContent = unicos.filter((c) => c.status_solucao === 'EM ANDAMENTO').length;
+      document.getElementById('concluidos').textContent = unicos.filter((c) => c.status_solucao === 'CONCLUIDO').length;
+    }
 
-      preencher('cliente', clientes.map((c) => ({ valor: c.id_cliente, texto: c.nome })));
-      preencher('tipo', tipos.map((t) => ({ valor: t.id_tipo, texto: t.descricao })));
-      preencher('tecnico', tecnicos.map((t) => ({ valor: t.id_tecnico, texto: t.nome })));
-
-      const unicos = new Map();
-      chamados.forEach((c) => unicos.set(c.id_chamado, c));
-      preencher('chamadoSel', [...unicos.values()].map((c) => ({
-        valor: c.id_chamado, texto: `#${c.id_chamado} - ${c.defeito}`
-      })));
-
-      document.getElementById('lista').innerHTML = chamados.map((c) => `
+    function renderizarChamados(chamados) {
+      const lista = document.getElementById('lista');
+      document.getElementById('vazio').hidden = chamados.length > 0;
+      lista.innerHTML = chamados.map((c) => `
         <tr>
-          <td>${c.id_chamado}</td>
+          <td class="ticket-id">#${c.id_chamado}</td>
           <td>${esc(c.cliente)}</td>
           <td>${esc(c.tipo)}</td>
           <td>${esc(c.defeito)}</td>
-          <td>
-            <select onchange="mudarStatus(${c.id_chamado}, this.value)">
-              ${STATUS.map((s) => `<option ${s === c.status_solucao ? 'selected' : ''}>${s}</option>`).join('')}
-            </select>
-          </td>
+          <td><select class="status-select" aria-label="Status do chamado ${c.id_chamado}" onchange="mudarStatus(${c.id_chamado}, this.value)">${STATUS.map((s) => `<option ${s === c.status_solucao ? 'selected' : ''}>${s}</option>`).join('')}</select></td>
           <td>${esc(c.tecnico) || '-'}</td>
           <td>${esc(c.procedimento) || '-'}</td>
-          <td><button onclick="excluir(${c.id_chamado})">Excluir</button></td>
+          <td><button class="btn btn-danger" onclick="excluir(${c.id_chamado})"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v5M14 11v5"></path></svg>Excluir</button></td>
         </tr>`).join('');
     }
 
+    function filtrarChamados() {
+      const termo = document.getElementById('busca').value.toLowerCase().trim();
+      const filtrados = chamadosAtuais.filter((c) => [c.cliente, c.tipo, c.defeito, c.tecnico, c.procedimento, c.status_solucao].some((v) => String(v || '').toLowerCase().includes(termo)));
+      renderizarChamados(filtrados);
+    }
+
+    async function carregar() {
+      try {
+        const [clientes, tipos, tecnicos, chamados] = await Promise.all([
+          api('/api/clientes'), api('/api/tipos'), api('/api/tecnicos'), api('/api/chamados')
+        ]);
+        preencher('cliente', clientes.map((c) => ({ valor: c.id_cliente, texto: c.nome })));
+        preencher('tipo', tipos.map((t) => ({ valor: t.id_tipo, texto: t.descricao })));
+        preencher('tecnico', tecnicos.map((t) => ({ valor: t.id_tecnico, texto: t.nome })));
+        const unicos = new Map();
+        chamados.forEach((c) => unicos.set(c.id_chamado, c));
+        preencher('chamadoSel', [...unicos.values()].map((c) => ({ valor: c.id_chamado, texto: `#${c.id_chamado} - ${c.defeito}` })));
+        chamadosAtuais = chamados;
+        atualizarResumo(chamados);
+        filtrarChamados();
+      } catch (e) { notificar(e.message, true); }
+    }
+
     async function abrirChamado() {
+      const defeito = document.getElementById('defeito').value.trim();
+      const configuracao = document.getElementById('config').value.trim();
+      if (!defeito || !configuracao) return notificar('Preencha o defeito e a configuração da máquina.', true);
       try {
         await api('/api/chamados', 'POST', {
           id_cliente: document.getElementById('cliente').value,
           id_tipo: document.getElementById('tipo').value,
-          defeito: document.getElementById('defeito').value,
-          configuracao_maquina: document.getElementById('config').value
+          defeito,
+          configuracao_maquina: configuracao
         });
         document.getElementById('defeito').value = '';
         document.getElementById('config').value = '';
-        carregar();
-      } catch (e) { alert(e.message); }
+        notificar('Chamado aberto com sucesso.');
+        await carregar();
+      } catch (e) { notificar(e.message, true); }
     }
 
     async function atribuir() {
+      const procedimento = document.getElementById('procedimento').value.trim();
+      if (!procedimento) return notificar('Informe o procedimento do atendimento.', true);
       try {
         await api('/api/chamados/atendimentos', 'POST', {
           id_chamado: document.getElementById('chamadoSel').value,
           id_tecnico: document.getElementById('tecnico').value,
-          procedimento: document.getElementById('procedimento').value
+          procedimento
         });
         document.getElementById('procedimento').value = '';
-        carregar();
-      } catch (e) { alert(e.message); }
+        notificar('Técnico atribuído com sucesso.');
+        await carregar();
+      } catch (e) { notificar(e.message, true); }
     }
 
     async function mudarStatus(id, status) {
-      await api(`/api/chamados/${id}/status`, 'PUT', { status });
-      carregar();
+      try {
+        await api(`/api/chamados/${id}/status`, 'PUT', { status });
+        notificar('Status atualizado.');
+        await carregar();
+      } catch (e) { notificar(e.message, true); }
     }
-    
+
     async function excluir(id) {
-  if (!confirm('Excluir o chamado ' + id + '?')) return;
-  try {
-    await api('/api/chamados/' + id, 'DELETE');
-    carregar();
-  } catch (e) { alert(e.message); }
-}
+      if (!confirm('Excluir o chamado ' + id + '?')) return;
+      try {
+        await api('/api/chamados/' + id, 'DELETE');
+        notificar('Chamado excluído.');
+        await carregar();
+      } catch (e) { notificar(e.message, true); }
+    }
 
     function sair() {
       sessionStorage.removeItem('usuario');
