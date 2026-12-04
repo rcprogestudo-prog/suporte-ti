@@ -259,9 +259,14 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script>
-    const usuario = JSON.parse(sessionStorage.getItem('usuario') || 'null');
-    if (!usuario) location.href = 'login.html';
-    document.getElementById('usuario').textContent = usuario ? usuario.login : '';
+    // O elemento da barra superior tem id="usuario" e por isso o navegador ja
+    // cria uma variavel global com esse nome. Declarar "const usuario" aqui
+    // derrubava o script inteiro:
+    //   SyntaxError: Identifier 'usuario' has already been declared
+    // Nada era definido (carregar, abrirChamado, atribuir...) e a pagina ficava morta.
+    const usuarioLogado = JSON.parse(sessionStorage.getItem('usuario') || 'null');
+    if (!usuarioLogado) location.href = 'login.html';
+    document.getElementById('usuario').textContent = usuarioLogado ? usuarioLogado.login : '';
 
     const STATUS = ['ABERTO', 'EM ANDAMENTO', 'AGUARDANDO PECA', 'CONCLUIDO', 'CANCELADO'];
     let chamadosAtuais = [];
@@ -399,7 +404,7 @@
       location.href = 'login.html';
     }
 
-    if (usuario) carregar();
+    if (usuarioLogado) carregar();
   </script>
 </body>
 </html>
