@@ -7,6 +7,13 @@ const chamadosRoutes = require('./src/routes/chamados');
 
 const app = express();
 app.use(express.json());
+
+// A raiz nao tem pagina propria: quem abre http://localhost:3000/ vai para o login.
+// Sem esta rota o Express responde "Cannot GET /".
+app.get('/', (req, res) => {
+  res.redirect('/login.html');
+});
+
 app.use(express.static(path.join(__dirname, 'public')));
 
 app.use('/api', authRoutes);
