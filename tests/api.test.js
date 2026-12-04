@@ -60,3 +60,21 @@ test('excluir chamado remove detalhe e mestre', async () => {
   const { dados } = await chamar('/api/chamados');
   assert.ok(!dados.some((c) => c.id_chamado === 2));
 });
+
+test('cadastrar cliente sem nome retorna 400', async () => {
+  const { status } = await chamar('/api/clientes', 'POST', { setor: 'Financeiro' });
+  assert.strictEqual(status, 400);
+});
+
+test('cadastrar cliente com setor invalido retorna 400', async () => {
+  const { status } = await chamar('/api/clientes', 'POST', { nome: 'Joao', setor: 'Inexistente' });
+  assert.strictEqual(status, 400);
+});
+
+test('cadastrar cliente com nome e setor valido aparece na lista', async () => {
+  const { status } = await chamar('/api/clientes', 'POST', { nome: 'Maria Lima', setor: 'Financeiro' });
+  assert.strictEqual(status, 200);
+
+  const { dados } = await chamar('/api/clientes');
+  assert.ok(dados.some((c) => c.nome === 'Maria Lima'));
+});
