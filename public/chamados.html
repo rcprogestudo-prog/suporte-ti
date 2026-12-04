@@ -2,6 +2,7 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Chamados - Suporte TI</title>
   <style>
     body { font-family: Arial, sans-serif; max-width: 1000px; margin: 20px auto; padding: 0 12px; }
@@ -9,11 +10,27 @@
     th, td { border: 1px solid #ccc; padding: 6px; text-align: left; }
     input, select, button { padding: 6px; margin: 3px 0; }
     .caixa { border: 1px solid #ccc; padding: 12px; margin-bottom: 16px; }
+    .tabela { overflow-x: auto; }
   </style>
 </head>
 <body>
   <h1>Chamados</h1>
   <p>Usuário: <b id="usuario"></b> <button onclick="sair()">Sair</button></p>
+
+  <div class="caixa">
+    <h3>Cadastrar cliente</h3>
+    <input id="novoNome" placeholder="Nome" size="30">
+    <select id="novoSetor">
+      <option value="">Setor</option>
+      <option>Financeiro</option>
+      <option>Recursos Humanos</option>
+      <option>Recepção</option>
+      <option>Almoxarifado</option>
+      <option>Tecnologia</option>
+    </select>
+    <input id="novoTelefone" placeholder="Telefone" size="16"><br>
+    <button onclick="cadastrarCliente()">Cadastrar cliente</button>
+  </div>
 
   <div class="caixa">
     <h3>Abrir chamado</h3>
@@ -32,12 +49,14 @@
     <button onclick="atribuir()">Atribuir</button>
   </div>
 
-  <table>
-    <thead>
-      <tr><th>ID</th><th>Cliente</th><th>Tipo</th><th>Defeito</th><th>Status</th><th>Técnico</th><th>Procedimento</th><th>Ação</th></tr>
-    </thead>
-    <tbody id="lista"></tbody>
-  </table>
+  <div class="tabela">
+    <table>
+      <thead>
+        <tr><th>ID</th><th>Cliente</th><th>Tipo</th><th>Defeito</th><th>Status</th><th>Técnico</th><th>Procedimento</th><th>Ação</th></tr>
+      </thead>
+      <tbody id="lista"></tbody>
+    </table>
+  </div>
 
   <script>
     const usuario = JSON.parse(sessionStorage.getItem('usuario') || 'null');
@@ -101,6 +120,20 @@
         </tr>`).join('');
     }
 
+    async function cadastrarCliente() {
+      try {
+        await api('/api/clientes', 'POST', {
+          nome: document.getElementById('novoNome').value,
+          setor: document.getElementById('novoSetor').value,
+          telefone: document.getElementById('novoTelefone').value
+        });
+        document.getElementById('novoNome').value = '';
+        document.getElementById('novoSetor').value = '';
+        document.getElementById('novoTelefone').value = '';
+        carregar();
+      } catch (e) { alert(e.message); }
+    }
+
     async function abrirChamado() {
       try {
         await api('/api/chamados', 'POST', {
@@ -131,14 +164,14 @@
       await api(`/api/chamados/${id}/status`, 'PUT', { status });
       carregar();
     }
-    
+
     async function excluir(id) {
-  if (!confirm('Excluir o chamado ' + id + '?')) return;
-  try {
-    await api('/api/chamados/' + id, 'DELETE');
-    carregar();
-  } catch (e) { alert(e.message); }
-}
+      if (!confirm('Excluir o chamado ' + id + '?')) return;
+      try {
+        await api('/api/chamados/' + id, 'DELETE');
+        carregar();
+      } catch (e) { alert(e.message); }
+    }
 
     function sair() {
       sessionStorage.removeItem('usuario');
