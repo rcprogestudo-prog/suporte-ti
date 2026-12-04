@@ -3,6 +3,7 @@ const path = require('path');
 
 const authRoutes = require('./src/routes/auth');
 const apoioRoutes = require('./src/routes/apoio');
+const clientesRoutes = require('./src/routes/clientes');
 const chamadosRoutes = require('./src/routes/chamados');
 
 const app = express();
@@ -11,6 +12,7 @@ app.use(express.static(path.join(__dirname, 'public')));
 
 app.use('/api', authRoutes);
 app.use('/api', apoioRoutes);
+app.use('/api/clientes', clientesRoutes);
 app.use('/api/chamados', chamadosRoutes);
 
 // Tratamento central de erros
